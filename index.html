@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090b0a">
+<meta name="description" content="A private, offline-first five-day YouTube video publishing streak tracker.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Video Streak — Keep the Fire Alive</title>
+<style>
+:root{color-scheme:dark;--bg:#080a09;--panel:#111512;--panel2:#171d19;--line:#29332c;--text:#f2f5f1;--muted:#9aa79d;--green:#b7ff3c;--green2:#69d52b;--red:#ff594f;--gold:#ffc857;--radius:20px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1d321b 0%,transparent 48%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}.wrap{max-width:900px;margin:auto;padding:22px 16px 42px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:10px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#c8ff63,#4d9d27);display:grid;place-items:center;color:#0a1208;font-size:23px;box-shadow:0 0 28px #9aff3b30}.brandname{font-weight:900;letter-spacing:.09em;font-size:13px}.brandname span{display:block;color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.18em;margin-top:3px}.pill{border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:var(--muted);font-size:11px;letter-spacing:.08em}
+.hero{border:1px solid #34462d;border-radius:26px;background:linear-gradient(135deg,#172218,#101510 60%,#1c1711);padding:22px;position:relative;overflow:hidden;box-shadow:0 16px 55px #0008}.hero:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-65px;top:-80px;background:#a8ff3512;filter:blur(2px)}
+.kicker{color:var(--green);font-size:11px;letter-spacing:.2em;font-weight:900}.hero h1{font-size:clamp(30px,7vw,54px);line-height:.98;letter-spacing:-.055em;margin:10px 0 8px;max-width:600px}.hero h1 em{font-style:normal;color:var(--green)}.sub{color:#b4c0b4;font-size:14px;line-height:1.5;max-width:520px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}.stat{background:#090d0bb8;border:1px solid #344035;border-radius:16px;padding:13px}.stat strong{display:block;font-size:clamp(23px,5vw,34px);letter-spacing:-.04em}.stat span{display:block;color:var(--muted);font-size:10px;letter-spacing:.12em;margin-top:3px}
+.firebox{display:flex;align-items:center;gap:16px;margin-top:20px;padding:14px 16px;border-radius:17px;background:#0a0e0bd9;border:1px solid #354033}.fire{font-size:42px;filter:grayscale(1);opacity:.35;transition:.3s}.fire.lit{filter:none;opacity:1;text-shadow:0 0 24px #ff8b2e88;animation:flicker 1.7s infinite alternate}.firecopy b{display:block;font-size:14px}.firecopy small{color:var(--muted);font-size:12px;line-height:1.4}
+@keyframes flicker{from{transform:scale(1) rotate(-2deg)}to{transform:scale(1.08) rotate(2deg)}}
+.section{margin-top:22px}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:10px;margin-bottom:12px}.sectionhead h2{font-size:17px;margin:0;letter-spacing:-.02em}.sectionhead small{color:var(--muted);font-size:11px}
+.panel{background:linear-gradient(180deg,#141a15,#101410);border:1px solid var(--line);border-radius:var(--radius);padding:17px}
+.cyclemeta{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.cyclemeta b{font-size:14px}.cyclemeta span{font-size:11px;color:var(--muted)}.deadline{color:var(--gold)!important;font-weight:800}
+.progressline{height:7px;border-radius:20px;background:#29332b;overflow:hidden;margin:14px 0 17px}.progressline i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green2),var(--green));border-radius:20px;transition:width .25s}
+.tasks{display:grid;gap:9px}.task{display:flex;align-items:center;gap:12px;border:1px solid #29342c;background:#0c100d;border-radius:14px;padding:13px;transition:.2s}.task.done{border-color:#5c8c36;background:#172217}.check{width:25px;height:25px;flex:0 0 25px;border:1.5px solid #68766a;border-radius:8px;display:grid;place-items:center;color:#0b1208;font-weight:1000}.task.done .check{background:var(--green);border-color:var(--green)}.tasktext{flex:1}.tasktext b{font-size:13px;display:block}.tasktext small{font-size:11px;color:var(--muted)}.task.done .tasktext b{text-decoration:line-through;color:#b7c6b5}.daytag{font-size:10px;color:var(--muted);border:1px solid #344036;border-radius:999px;padding:5px 8px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.btn{border:1px solid var(--line);border-radius:12px;padding:11px 14px;color:var(--text);background:#1a211b;font-weight:750;font-size:12px}.btn.primary{background:var(--green);color:#10170b;border-color:var(--green)}.btn:disabled{opacity:.35;cursor:not-allowed}
+.note{font-size:11px;color:var(--muted);line-height:1.55;margin:12px 2px 0}.history{display:grid;gap:8px}.historyitem{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0c100d;border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:12px}.historyitem small{color:var(--muted)}.taggood{color:var(--green)}.tagmiss{color:var(--red)}
+footer{text-align:center;color:#7e897f;font-size:10px;letter-spacing:.06em;padding:28px 0 0}footer b{color:#c5d0c5}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;background:#eaffd2;color:#10170b;padding:11px 16px;border-radius:12px;font-size:12px;font-weight:800;transition:.25s;z-index:10;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:700px){.hero{padding:30px}.tasks{grid-template-columns:1fr 1fr}.task:last-child{grid-column:1/-1}}
+@media(max-width:430px){.wrap{padding:15px 12px 30px}.hero{padding:18px}.stats{gap:7px}.stat{padding:10px}.stat span{font-size:9px}.firebox{gap:10px}.fire{font-size:36px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><div class="logo">🔥</div><div class="brandname">VIDEO STREAK<span>CREATOR CONSISTENCY SYSTEM</span></div></div>
+  <div class="pill" id="todayLabel">LOCAL TRACKER</div>
+</header>
+
+<section class="hero">
+  <div class="kicker">FIVE-DAY CREATOR CHALLENGE</div>
+  <h1>MAKE VIDEOS.<br><em>KEEP THE FIRE.</em></h1>
+  <div class="sub">One long video every 5 days. Tick the work as you go. Publish before the deadline to keep your streak alive.</div>
+  <div class="stats">
+    <div class="stat"><strong id="streak">0</strong><span>CURRENT STREAK</span></div>
+    <div class="stat"><strong id="best">0</strong><span>BEST STREAK</span></div>
+    <div class="stat"><strong id="published">0</strong><span>VIDEOS PUBLISHED</span></div>
+  </div>
+  <div class="firebox"><div class="fire" id="fire">🔥</div><div class="firecopy"><b id="fireTitle">Your fire is waiting</b><small id="fireText">Complete all 5 steps and publish within the 5-day window.</small></div></div>
+</section>
+
+<section class="section">
+  <div class="sectionhead"><h2>YOUR ACTIVE VIDEO</h2><small>Flexible checklist · any order</small></div>
+  <div class="panel">
+    <div class="cyclemeta"><b id="cycleTitle">VIDEO #1 · IN PROGRESS</b><span class="deadline" id="deadline">Deadline: —</span></div>
+    <div class="cyclemeta" style="margin-top:6px"><span id="dateRange">Cycle starts —</span><span id="countText">0 / 5 completed</span></div>
+    <div class="progressline"><i id="progress"></i></div>
+    <div class="tasks" id="tasks">
+      <button class="task" data-task="0"><span class="check"></span><span class="tasktext"><b>Research & Topic</b><small>Choose topic, watch references, collect key points</small></span><span class="daytag">STEP 01</span></button>
+      <button class="task" data-task="1"><span class="check"></span><span class="tasktext"><b>Write the Script</b><small>Extract, rewrite and improve with AI</small></span><span class="daytag">STEP 02</span></button>
+      <button class="task" data-task="2"><span class="check"></span><span class="tasktext"><b>Shoot the Video</b><small>Record footage and check audio</small></span><span class="daytag">STEP 03</span></button>
+      <button class="task" data-task="3"><span class="check"></span><span class="tasktext"><b>Edit the Video</b><small>Main cuts, sound, visuals and finishing</small></span><span class="daytag">STEP 04</span></button>
+      <button class="task" data-task="4"><span class="check"></span><span class="tasktext"><b>Upload & Publish</b><small>Final export, title, thumbnail and publish</small></span><span class="daytag">STEP 05</span></button>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="completeBtn" disabled>🔥 Complete video & keep streak</button>
+      <button class="btn" id="resetBtn">Reset this checklist</button>
+    </div>
+    <p class="note">The steps can be ticked in any order, even on the same day. The streak only increases when all five are ticked and you complete the video before its deadline. If the deadline passes unfinished, the streak resets automatically. Your past completed videos remain in history.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="sectionhead"><h2>YOUR TRACK RECORD</h2><small>Saved on this device only</small></div>
+  <div class="panel"><div class="history" id="history"><div class="historyitem"><span>No videos completed yet</span><small>Start your first cycle</small></div></div></div>
+</section>
+
+<section class="section">
+  <div class="sectionhead"><h2>YOUR DATA</h2><small>Private · Local storage</small></div>
+  <div class="panel">
+    <div class="actions" style="margin-top:0">
+      <button class="btn" id="exportBtn">Export backup</button>
+      <button class="btn" id="importBtn">Import backup</button>
+      <button class="btn" id="installBtn" hidden>Install app</button>
+    </div>
+    <input id="fileInput" type="file" accept="application/json" hidden>
+    <p class="note">Your checklist and streak are stored in this browser on this device. Nothing is sent to a server. Export a backup before clearing browser data or changing devices.</p>
+  </div>
+</section>
+<footer>CREATED BY <b>VISION WEB TECH</b> · BUILT FOR CONSISTENCY</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='visionVideoStreak.v1';
+const DAY=86400000, WINDOW=5;
+const $=id=>document.getElementById(id);
+const localDate=d=>{const x=new Date(d);return new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime()};
+const dateStr=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+const shortDate=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+const today=()=>localDate(Date.now());
+const fresh=()=>({start:today()+DAY,tasks:[false,false,false,false,false],streak:0,best:0,published:0,history:[],cycleNo:1,lastCompleted:null});
+let data;
+try{data=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){data=fresh()}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2300)}
+function due(){return data.start+(WINDOW-1)*DAY}
+function allDone(){return data.tasks.every(Boolean)}
+function nextCycle(start){data.start=start;data.tasks=[false,false,false,false,false];data.cycleNo=data.published+1}
+function checkExpiry(){
+  if(today()>due()){
+    if(data.streak>0){data.streak=0;toast('Deadline missed. Streak reset — start a fresh fire!')}
+    nextCycle(due()+DAY);save();
+  }
+}
+function render(){
+  checkExpiry();
+  const now=today(), end=due(), complete=allDone();
+  $('todayLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}).toUpperCase();
+  $('streak').textContent=data.streak;$('best').textContent=data.best;$('published').textContent=data.published;
+  $('fire').classList.toggle('lit',data.streak>0);
+  $('fireTitle').textContent=data.streak>0?`🔥 ${data.streak} video${data.streak===1?'':'s'} in a row — keep it burning!`:'Your fire is waiting';
+  $('fireText').textContent=data.streak>0?'You are keeping your publishing promise. Protect the next deadline.':'Complete all 5 steps and publish within the 5-day window.';
+  $('cycleTitle').textContent=`VIDEO #${data.cycleNo} · ${complete?'READY TO COMPLETE':'IN PROGRESS'}`;
+  $('deadline').textContent='Deadline: '+dateStr(end);
+  $('dateRange').textContent=`${shortDate(data.start)} – ${shortDate(end)}`;
+  const count=data.tasks.filter(Boolean).length;
+  $('countText').textContent=`${count} / 5 completed`;
+  $('progress').style.width=(count/5*100)+'%';
+  document.querySelectorAll('.task').forEach((el,i)=>{el.classList.toggle('done',data.tasks[i]);el.querySelector('.check').textContent=data.tasks[i]?'✓':''});
+  $('completeBtn').disabled=!complete;
+  $('completeBtn').textContent=complete?'🔥 Complete video & keep streak':'🔥 Complete all 5 steps first';
+  const h=$('history');h.innerHTML='';
+  if(!data.history.length)h.innerHTML='<div class="historyitem"><span>No videos completed yet</span><small>Start your first cycle</small></div>';
+  [...data.history].reverse().slice(0,20).forEach(item=>{
+    const div=document.createElement('div');div.className='historyitem';
+    const left=document.createElement('span');left.textContent=`Video #${item.no} · ${dateStr(item.date)}`;
+    const right=document.createElement('small');right.className='taggood';right.textContent=`🔥 ${item.streak} streak`;
+    div.append(left,right);h.append(div);
+  });
+  save();
+}
+document.querySelectorAll('.task').forEach(el=>el.addEventListener('click',()=>{
+  const i=Number(el.dataset.task);
+  if(data.tasks[i]){data.tasks[i]=false}else{data.tasks[i]=true}
+  save();render();
+}));
+$('completeBtn').addEventListener('click',()=>{
+  if(!allDone())return;
+  const completed=today();
+  if(completed>due()){data.streak=0}
+  data.streak+=1;data.best=Math.max(data.best,data.streak);data.published+=1;
+  data.history.push({no:data.published,date:completed,streak:data.streak});
+  const newStart=completed+DAY;
+  nextCycle(newStart);save();render();toast('Video published! Your fire keeps burning 🔥');
+});
+$('resetBtn').addEventListener('click',()=>{
+  if(!confirm('Reset only the current checklist? Your completed-video history and streak will stay.'))return;
+  data.tasks=[false,false,false,false,false];save();render();toast('Current checklist reset');
+});
+$('exportBtn').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='video-streak-backup.json';a.click();URL.revokeObjectURL(a.href);
+});
+$('importBtn').addEventListener('click',()=>$('fileInput').click());
+$('fileInput').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!Array.isArray(d.tasks)||d.tasks.length!==5||!Array.isArray(d.history))throw Error();
+    data={...fresh(),...d};save();render();toast('Backup imported');
+  }catch(err){toast('That backup file is not valid')}
+  e.target.value='';
+});
+let installPrompt;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installBtn').hidden=false});
+$('installBtn').addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installBtn').hidden=true});
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script>
+</body>
+</html>
